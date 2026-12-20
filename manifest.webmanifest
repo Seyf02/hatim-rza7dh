@@ -1,0 +1,16 @@
+{
+  "name": "Hatim Dinle",
+  "short_name": "Hatim Dinle",
+  "description": "Kur'an-ı Kerim'i dinleyerek hatim takibi",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5efe3",
+  "theme_color": "#1d5c4a",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

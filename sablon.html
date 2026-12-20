@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hatim Dinle</title>
+<meta name="description" content="Kur'an-ı Kerim'i dinleyerek hatim takibi">
+<meta name="theme-color" content="#1d5c4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<style>
+:root{
+  --bg:#f5efe3; --kart:#fffcf6; --yazi:#1d2925; --soluk:#5d6a64; --ana:#1d5c4a; --ana-yazi:#fff;
+  --altin:#a87a22; --cizgi:#e3d9c6; --bos:#ebe3d3; --uyari:#9a3b1e; --golge:0 1px 2px rgba(40,30,10,.06),0 4px 14px rgba(40,30,10,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1513; --kart:#17201d; --yazi:#ecf1ee; --soluk:#a2b0a9; --ana:#4fae8c; --ana-yazi:#08130f;
+    --altin:#d7ad57; --cizgi:#27332e; --bos:#222d29; --uyari:#f08a64; --golge:none; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--yazi);font:19px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:560px;margin:0 auto;padding:12px 14px}
+h1{font-size:24px;margin:6px 4px 0;letter-spacing:-.01em}
+.alt{color:var(--soluk);margin:0 4px 10px;font-size:16px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--golge)}
+.kart h2{font-size:17px;font-weight:600;color:var(--soluk);margin:0 0 10px;text-transform:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gizli{display:none!important}
+
+/* hatim kartı */
+.yuzde-satir{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.yuzde{font-size:44px;font-weight:700;line-height:1;color:var(--ana);font-variant-numeric:tabular-nums}
+.yuzde-not{color:var(--soluk);font-size:17px}
+.cubuk{height:14px;background:var(--bos);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.cubuk>i{display:block;height:100%;width:0;background:var(--ana);border-radius:99px;transition:width .4s}
+.bilgi{color:var(--soluk);font-size:16px;margin:0}
+.cuzler{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}
+.cuz{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:var(--bos);overflow:hidden;font-weight:700;font-size:18px;padding:0}
+.cuz>b{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--ana);opacity:.35}
+.cuz>span{position:relative}
+.cuz.tam{background:var(--ana);color:var(--ana-yazi)}
+.cuz.tam>b{display:none}
+.cuz.simdi{outline:3px solid var(--altin);outline-offset:1px}
+.yeni-hatim{margin-top:14px}
+
+/* çalar */
+.sure-ad{font-size:28px;font-weight:700;margin:0;line-height:1.15}
+.sure-ar{font-size:26px;color:var(--soluk);float:right;margin-left:8px;line-height:1.1;font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif}
+.konum{color:var(--soluk);margin:6px 0 2px;font-size:17px;clear:both}
+.kari-ad{color:var(--soluk);font-size:15px;margin:0}
+input[type=range]{width:100%;margin:16px 0 4px;height:36px;accent-color:var(--ana);background:transparent}
+.zamanlar{display:flex;justify-content:space-between;color:var(--soluk);font-size:15px;font-variant-numeric:tabular-nums}
+.kontroller{display:flex;align-items:center;justify-content:space-between;margin:14px 0 4px}
+.yuvarlak{width:58px;height:58px;border-radius:50%;border:1px solid var(--cizgi);background:transparent;display:grid;place-items:center;padding:0}
+.yuvarlak svg{width:26px;height:26px;fill:currentColor}
+.yuvarlak small{font-size:11px;font-weight:700;margin-top:-4px}
+.oynat{width:88px;height:88px;border-radius:50%;border:0;background:var(--ana);color:var(--ana-yazi);display:grid;place-items:center;box-shadow:0 6px 18px rgba(29,92,74,.3)}
+.oynat svg{width:40px;height:40px;fill:currentColor}
+.oynat-yazi{text-align:center;font-weight:600;margin:8px 0 2px;font-size:18px}
+.durum{text-align:center;color:var(--soluk);font-size:15px;min-height:22px;margin:0}
+.durum.hata{color:var(--uyari);font-weight:600}
+.ayarlar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ayarlar label{grid-column:1/-1;font-size:15px;color:var(--soluk)}
+select,.dugme{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);padding:10px 12px}
+select{grid-column:1/-1;margin-top:-4px}
+.dugme{font-weight:600}
+.dugme.ana{background:var(--ana);color:var(--ana-yazi);border-color:var(--ana)}
+.dugme.tehlike{color:var(--uyari)}
+
+/* sure listesi */
+.ara{width:100%;font:inherit;min-height:52px;border-radius:14px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);padding:10px 14px;margin-bottom:8px}
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--cizgi);padding:4px 0}
+.liste li:first-child{border-top:0}
+.sec{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:10px 0;min-height:60px}
+.no{width:36px;height:36px;flex:none;border-radius:50%;background:var(--bos);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--soluk)}
+.sec .ad{font-weight:600;display:block}
+.sec .meta{font-size:14px;color:var(--soluk);display:block}
+.mini{display:block;height:5px;background:var(--bos);border-radius:9px;margin-top:5px;overflow:hidden;max-width:160px}
+.mini>i{display:block;height:100%;width:0;background:var(--ana)}
+.sec .ar{margin-left:auto;font-size:21px;color:var(--soluk);font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif}
+.isaret{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--cizgi);background:transparent;display:grid;place-items:center;padding:0;color:transparent;font-size:22px;font-weight:700}
+li.bitti .isaret{background:var(--ana);border-color:var(--ana);color:var(--ana-yazi)}
+li.bitti .no{background:var(--ana);color:var(--ana-yazi)}
+li.caliyor .ad{color:var(--ana)}
+.uyari{background:#fbe7dc;color:#7a2a12;border-radius:14px;padding:12px 14px;font-size:16px;margin-bottom:12px}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--soluk);font-weight:600;padding:6px 0}
+.dipnot{font-size:15px;color:var(--soluk)}
+.dipnot p{margin:10px 0}
+
+/* pencere ve bildirim */
+.perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
+.pencere{background:var(--kart);border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.pencere h3{margin:0 0 8px;font-size:23px}
+.pencere p{margin:0 0 18px;color:var(--soluk)}
+.pencere .dugmeler{display:grid;gap:10px}
+.tost{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--yazi);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:16px;max-width:90vw;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+.tost.acik{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hatim Dinle</h1>
+  <p class="alt">Kur'an-ı Kerim'i dinleyerek hatim</p>
+
+  <div id="kayitUyari" class="uyari gizli">Bu tarayıcı ilerlemeyi kaydedemiyor. Sayfayı Chrome'da açın, gizli sekme kullanmayın.</div>
+
+  <section class="kart" aria-label="Dinleme">
+    <span class="sure-ar" id="sureAr"></span>
+    <p class="sure-ad" id="sureAd">Fâtiha Suresi</p>
+    <p class="konum" id="konum"></p>
+    <p class="kari-ad" id="kariAd"></p>
+    <input type="range" id="cizgi" min="0" max="1000" value="0" step="1" aria-label="Surede konum">
+    <div class="zamanlar"><span id="gecen">0:00</span><span id="toplam">0:00</span></div>
+    <div class="kontroller">
+      <button class="yuvarlak" id="oncekiSure" aria-label="Önceki sure"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="yuvarlak" id="geri" aria-label="15 saniye geri"><span><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><small>15</small></span></button>
+      <button class="oynat" id="oynat" aria-label="Dinle"><svg viewBox="0 0 24 24" id="oynatIkon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="yuvarlak" id="ileri" aria-label="15 saniye ileri"><span><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg><small>15</small></span></button>
+      <button class="yuvarlak" id="sonrakiSure" aria-label="Sonraki sure"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <p class="oynat-yazi" id="oynatYazi">Kaldığım yerden dinle</p>
+    <p class="durum" id="durum"></p>
+    <div class="ayarlar">
+      <label for="kari">Okuyan (kâri)</label>
+      <select id="kari"></select>
+      <button class="dugme" id="hiz">Hız: 1×</button>
+      <button class="dugme" id="uyku">Uyku: kapalı</button>
+    </div>
+  </section>
+
+  <section class="kart" aria-labelledby="hBaslik">
+    <h2 id="hBaslik">Bu hatim</h2>
+    <div class="yuzde-satir"><span class="yuzde" id="yuzde">%0</span><span class="yuzde-not" id="yuzdeNot"></span></div>
+    <div class="cubuk"><i id="cubuk"></i></div>
+    <p class="bilgi" id="hatimBilgi"></p>
+    <div class="cuzler" id="cuzler" aria-label="Cüzler"></div>
+    <button class="dugme ana yeni-hatim gizli" id="yeniHatim">Yeni hatme başla</button>
+  </section>
+
+  <section class="kart" aria-labelledby="lBaslik">
+    <h2 id="lBaslik">Sureler</h2>
+    <input class="ara" id="ara" type="search" placeholder="Sure ara (ör. Yâsîn, 36)" autocomplete="off">
+    <ul class="liste" id="liste"></ul>
+  </section>
+
+  <section class="kart dipnot">
+    <details>
+      <summary>Ayarlar ve bilgi</summary>
+      <p>İlerleme yalnız bu telefonda, bu tarayıcıda saklanır. Tarayıcı verilerini silerseniz ilerleme de silinir.</p>
+      <p>Bir sureyi başka yerde dinlediyseniz listede sağdaki yuvarlağa dokunup "dinlendi" olarak işaretleyebilirsiniz. Cüze dokununca o cüzün dinlenmemiş ilk yerinden başlar.</p>
+      <p>Telefon kilitliyken de çalmaya devam eder; bir sure bitince sıradaki dinlenmemiş sure başlar.</p>
+      <p>Sesler: Quran.com'un ücretsiz ses arşivi (quranicaudio.com). İnternet bağlantısı gerekir; Wi-Fi önerilir. Bir hatim yaklaşık 1–1,5 GB veri harcar.</p>
+      <p id="gecmis"></p>
+      <button class="dugme tehlike" id="sifirla">Bu hatmin ilerlemesini sıfırla</button>
+    </details>
+  </section>
+</main>
+
+<div class="perde gizli" id="perde" role="dialog" aria-modal="true">
+  <div class="pencere">
+    <h3 id="pBaslik"></h3>
+    <p id="pMetin"></p>
+    <div class="dugmeler" id="pDugmeler"></div>
+  </div>
+</div>
+<div class="tost" id="tost" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/*VERI*/
+const ANAHTAR = 'hatimDinle.v1';
+const $ = id => document.getElementById(id);
+const OYNAT_YOL = 'M8 5v14l11-7z', DURAKLAT_YOL = 'M6 5h4v14H6zM14 5h4v14h-4z';
+
+/* ---------- veri çözme ---------- */
+const KZ = {};
+function kari() { return KARILER.find(k => k.id === D.kari) || KARILER[0]; }
+function zaman(k) {
+  k = k || kari();
+  if (KZ[k.id]) return KZ[k.id];
+  const st = [null], dur = [0];
+  k.z.split('|').forEach(p => {
+    const [d, r] = p.split(';');
+    dur.push(+d / 10);
+    let acc = 0;
+    st.push(r.split(',').map(x => (acc += +x) / 10));
+  });
+  return (KZ[k.id] = { st, dur, toplam: dur.reduce((a, b) => a + b, 0) });
+}
+const N = s => SURELER[s - 1][2];
+const sureAdi = s => SURELER[s - 1][0];
+
+// Konum: ayet cinsinden kesirli sayı (0 = surenin başı, N = sonu). Kâri değişse de aynı yeri gösterir.
+function zamandanKonum(s, t) {
+  const { st, dur } = zaman(), a = st[s];
+  if (t <= a[0]) return 0;
+  let lo = 0, hi = a.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= t) lo = m; else hi = m - 1; }
+  const son = lo + 1 < a.length ? a[lo + 1] : dur[s];
+  return lo + (son > a[lo] ? Math.min(1, (t - a[lo]) / (son - a[lo])) : 1);
+}
+function konumdanZaman(s, p) {
+  const { st, dur } = zaman(), a = st[s], n = a.length;
+  if (p <= 0) return 0;
+  if (p >= n) return dur[s];
+  const i = Math.floor(p), son = i + 1 < n ? a[i + 1] : dur[s];
+  return a[i] + (p - i) * (son - a[i]);
+}
+
+/* ---------- cüz aralıkları ---------- */
+const CUZ_ARALIK = CUZLER.map(([s1, a1], j) => {
+  const [s2, a2] = j < 29 ? CUZLER[j + 1] : [115, 1];
+  const parca = [];
+  for (let s = s1; s <= Math.min(s2, 114); s++) {
+    const lo = s === s1 ? a1 - 1 : 0, hi = s === s2 ? a2 - 1 : N(s);
+    if (hi > lo) parca.push([s, lo, hi]);
+  }
+  return parca;
+});
+function cuzBul(s, p) {
+  let j = 0;
+  for (let i = 0; i < 30; i++) { const [cs, ca] = CUZLER[i]; if (cs < s || (cs === s && ca - 1 <= p + 1e-9)) j = i; }
+  return j + 1;
+}
+
+/* ---------- kayıt ---------- */
+const bugun = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let D = yukle();
+function yukle() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(ANAHTAR)); } catch (e) {}
+  if (!d || d.v !== 1) d = { v: 1, kari: 7, hiz: 1, son: 1, s: {}, hatimler: [], basla: bugun(), tamam: false };
+  return d;
+}
+let kayitHatasi = false;
+function kaydet() {
+  try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); }
+  catch (e) { if (!kayitHatasi) { kayitHatasi = true; $('kayitUyari').classList.remove('gizli'); } }
+}
+try { localStorage.setItem('_d', '1'); localStorage.removeItem('_d'); } catch (e) { kayitHatasi = true; $('kayitUyari').classList.remove('gizli'); }
+
+function rec(s) { return D.s[s] || (D.s[s] = { a: [], r: 0 }); }
+function birlestir(a) {
+  a.sort((x, y) => x[0] - y[0]);
+  const o = [];
+  for (const [x, y] of a) {
+    const l = o[o.length - 1];
+    if (l && x <= l[1] + 0.01) l[1] = Math.max(l[1], y); else o.push([x, y]);
+  }
+  return o.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]);
+}
+function aralikEkle(s, x, y) {
+  if (!(y > x)) return;
+  const k = rec(s);
+  k.a.push([Math.max(0, x), Math.min(N(s), y)]);
+  k.a = birlestir(k.a);
+}
+const araliklar = s => (D.s[s] && D.s[s].a) || [];
+function sureDinlendi(s) {
+  let bos = 0, p = 0;
+  for (const [x, y] of araliklar(s)) { if (x > p) bos += x - p; p = Math.max(p, y); }
+  bos += Math.max(0, N(s) - p);
+  return bos <= 0.05;
+}
+function ilkBosluk(s, lo = 0, hi = N(s)) {
+  let p = lo;
+  for (const [x, y] of araliklar(s)) {
+    if (y <= p) continue;
+    if (x > p + 0.05) break;
+    p = Math.max(p, y);
+  }
+  return p < hi - 0.05 ? p : null;
+}
+function dinlenenZaman(s, lo = 0, hi = N(s)) {
+  let t = 0;
+  for (const [x, y] of araliklar(s)) {
+    const a = Math.max(x, lo), b = Math.min(y, hi);
+    if (b > a) t += konumdanZaman(s, b) - konumdanZaman(s, a);
+  }
+  return t;
+}
+const hatimBitti = () => { for (let s = 1; s <= 114; s++) if (!sureDinlendi(s)) return false; return true; };
+function sonrakiEksik(s) {
+  for (let i = 1; i <= 114; i++) { const c = ((s - 1 + i) % 114) + 1; if (!sureDinlendi(c)) return c; }
+  return null;
+}
+function devamSuresi() {
+  if (!sureDinlendi(D.son)) return D.son;
+  return sonrakiEksik(D.son) || D.son;
+}
+function devamKonumu(s) {
+  if (sureDinlendi(s)) return 0;
+  const k = D.s[s];
+  if (k && k.r > 0 && k.r < N(s) - 0.05) return k.r;
+  const b = ilkBosluk(s);
+  return b == null ? 0 : b;
+}
+
+/* ---------- çalar ---------- */
+const ses = new Audio();
+ses.preload = 'metadata';
+const C = { s: null, onceki: null, atla: false, bekleyen: 0, sonKayit: 0, hata: false };
+
+function sesAdresi(s) {
+  return kari().u.replace('{nnn}', String(s).padStart(3, '0')).replace('{n}', String(s));
+}
+function sureCal(s, p, { geriSar = true, baslat = true } = {}) {
+  C.s = s; C.onceki = null; C.atla = true; C.hata = false;
+  D.son = s;
+  let t = konumdanZaman(s, p);
+  if (geriSar && p > 0) t = Math.max(0, t - 3);
+  C.bekleyen = t;
+  rec(s).r = p;
+  ses.src = sesAdresi(s);
+  ses.playbackRate = D.hiz;
+  durum('Yükleniyor…');
+  if (baslat) ses.play().catch(oynatmaHatasi);
+  kaydet();
+  medyaBilgisi();
+  ciz(true);
+}
+function oynatmaHatasi(e) {
+  if (e && e.name === 'AbortError') return;
+  if (e && e.name === 'NotAllowedError') { durum(''); ciz(); return; }
+  durum('Ses yüklenemedi. İnternet bağlantısını kontrol edip ▶ düğmesine tekrar dokunun.', true);
+  C.hata = true; ciz();
+}
+function git(t) {
+  if (C.s == null) return;
+  const d = ses.duration || zaman().dur[C.s];
+  C.atla = true; C.onceki = null;
+  ses.currentTime = Math.max(0, Math.min(d - 0.5, t));
+  rec(C.s).r = zamandanKonum(C.s, ses.currentTime);
+  ciz();
+}
+ses.addEventListener('loadedmetadata', () => {
+  ses.playbackRate = D.hiz;
+  if (C.bekleyen > 0) { C.atla = true; ses.currentTime = C.bekleyen; }
+  else C.atla = false;
+  C.bekleyen = 0;
+  ciz();
+});
+ses.addEventListener('seeking', () => { C.atla = true; C.onceki = null; });
+ses.addEventListener('seeked', () => { C.atla = false; C.onceki = C.s == null ? null : zamandanKonum(C.s, ses.currentTime); });
+ses.addEventListener('playing', () => { durum(''); if (!C.atla && C.s != null) C.onceki = zamandanKonum(C.s, ses.currentTime); ciz(); });
+ses.addEventListener('pause', () => { kaydet(); ciz(); });
+ses.addEventListener('waiting', () => durum('Yükleniyor…'));
+ses.addEventListener('error', () => {
+  if (!ses.src || C.s == null) return;
+  durum('Ses yüklenemedi. İnternet bağlantısını kontrol edip ▶ düğmesine tekrar dokunun.', true);
+  C.hata = true; ciz();
+});
+ses.addEventListener('timeupdate', () => {
+  if (C.s == null) return;
+  const s = C.s, p = zamandanKonum(s, ses.currentTime);
+  if (!C.atla && !ses.seeking && !ses.paused) {
+    if (C.onceki != null && p > C.onceki) aralikEkle(s, C.onceki, p);
+    C.onceki = p;
+    rec(s).r = p;
+  }
+  uykuKontrol();
+  const simdi = Date.now();
+  if (simdi - C.sonKayit > 5000) { C.sonKayit = simdi; kaydet(); ciz(true); } else ciz();
+});
+ses.addEventListener('ended', () => {
+  const s = C.s;
+  if (s == null) return;
+  if (C.onceki != null && !C.atla) aralikEkle(s, C.onceki, N(s));
+  rec(s).r = N(s);
+  C.onceki = null;
+  kaydet();
+  if (hatimKontrol()) return;
+  if (uykuModu === 'sure') { uykuAyarla(0); tost('Sure bitti, uyku zamanlayıcısı durdurdu.'); ciz(true); return; }
+  const sonraki = sonrakiEksik(s);
+  if (sonraki) sureCal(sonraki, devamKonumu(sonraki), { geriSar: false });
+  ciz(true);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) kaydet(); else ciz(true); });
+window.addEventListener('pagehide', kaydet);
+
+function anaDugme() {
+  if (C.s != null && !C.hata) {
+    if (ses.paused) ses.play().catch(oynatmaHatasi); else ses.pause();
+    return;
+  }
+  const s = C.s != null ? C.s : devamSuresi();
+  const p = C.s != null ? zamandanKonum(s, ses.currentTime || 0) || devamKonumu(s) : devamKonumu(s);
+  C.hata = false;
+  sureCal(s, p);
+}
+function sureyeGec(fark) {
+  const simdiki = C.s != null ? C.s : devamSuresi();
+  const s = ((simdiki - 1 + fark + 114) % 114) + 1;
+  sureCal(s, devamKonumu(s));
+}
+
+/* ---------- hatim tamamlanması ---------- */
+function hatimKontrol() {
+  const bitti = hatimBitti();
+  if (bitti && !D.tamam) {
+    D.tamam = true;
+    D.hatimler.push({ basla: D.basla, bitis: bugun(), kari: kari().ad });
+    kaydet();
+    ses.pause();
+    pencere('Hatim tamamlandı',
+      `Allah kabul etsin. Bu, ${D.hatimler.length}. hatminiz. Yeni hatme şimdi ya da daha sonra başlayabilirsiniz.`,
+      [{ yazi: 'Yeni hatme başla', ana: true, is: yeniHatim }, { yazi: 'Kapat' }]);
+    ciz(true);
+    return true;
+  }
+  if (!bitti && D.tamam) { D.tamam = false; D.hatimler.pop(); kaydet(); }
+  return false;
+}
+function yeniHatim() {
+  ses.pause();
+  D.s = {}; D.son = 1; D.basla = bugun(); D.tamam = false;
+  C.s = null; ses.removeAttribute('src'); ses.load();
+  kaydet(); ciz(true);
+  tost('Yeni hatim başladı. Hayırlı olsun.');
+}
+
+/* ---------- hız ve uyku ---------- */
+const HIZLAR = [1, 1.25, 1.5, 0.75];
+$('hiz').onclick = () => {
+  D.hiz = HIZLAR[(HIZLAR.indexOf(D.hiz) + 1) % HIZLAR.length];
+  ses.playbackRate = D.hiz; kaydet(); ciz(true);
+};
+const UYKULAR = [0, 15, 30, 45, 60, 'sure'];
+let uykuModu = 0, uykuBitis = 0;
+function uykuAyarla(m) {
+  uykuModu = m;
+  uykuBitis = typeof m === 'number' && m > 0 ? Date.now() + m * 60000 : 0;
+  ciz(true);
+}
+function uykuKontrol() {
+  if (uykuBitis && Date.now() >= uykuBitis) { ses.pause(); uykuAyarla(0); tost('Uyku zamanlayıcısı durdurdu.'); }
+}
+setInterval(() => { if (uykuBitis) { uykuKontrol(); ciz(); } }, 15000);
+$('uyku').onclick = () => uykuAyarla(UYKULAR[(UYKULAR.indexOf(uykuModu) + 1) % UYKULAR.length]);
+
+/* ---------- biçim ---------- */
+function sureYaz(sn, kisa) {
+  sn = Math.max(0, Math.round(sn));
+  const h = Math.floor(sn / 3600), m = Math.floor((sn % 3600) / 60), s = sn % 60;
+  if (kisa) return h ? `${h} sa ${m} dk` : m ? `${m} dk` : `${s} sn`;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
+const tarihYaz = iso => new Date(iso + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+const sade = t => t.toLocaleLowerCase('tr').replace(/[âàá]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u').replace(/['’\-\s]/g, '');
+function durum(t, hata) { const e = $('durum'); e.textContent = t; e.classList.toggle('hata', !!hata); }
+let tostZ;
+function tost(t) { const e = $('tost'); e.textContent = t; e.classList.add('acik'); clearTimeout(tostZ); tostZ = setTimeout(() => e.classList.remove('acik'), 3500); }
+function pencere(baslik, metin, dugmeler) {
+  $('pBaslik').textContent = baslik; $('pMetin').textContent = metin;
+  const k = $('pDugmeler'); k.innerHTML = '';
+  for (const d of dugmeler) {
+    const b = document.createElement('button');
+    b.className = 'dugme' + (d.ana ? ' ana' : '') + (d.tehlike ? ' tehlike' : '');
+    b.textContent = d.yazi;
+    b.onclick = () => { $('perde').classList.add('gizli'); if (d.is) d.is(); };
+    k.appendChild(b);
+  }
+  $('perde').classList.remove('gizli');
+}
+
+/* ---------- arayüz ---------- */
+const cuzDugmeleri = [];
+for (let j = 1; j <= 30; j++) {
+  const b = document.createElement('button');
+  b.className = 'cuz'; b.innerHTML = `<b></b><span>${j}</span>`;
+  b.setAttribute('aria-label', `${j}. cüz`);
+  b.onclick = () => cuzaDokun(j);
+  $('cuzler').appendChild(b); cuzDugmeleri.push(b);
+}
+function cuzBaslangici(j) {
+  for (const [s, lo, hi] of CUZ_ARALIK[j - 1]) { const b = ilkBosluk(s, lo, hi); if (b != null) return [s, b]; }
+  const [s, lo] = CUZ_ARALIK[j - 1][0]; return [s, lo];
+}
+function cuzaDokun(j) {
+  const [s, p] = cuzBaslangici(j);
+  const ayet = Math.min(N(s), Math.floor(p + 1e-6) + 1);
+  pencere(`${j}. cüz`, `${sureAdi(s)} suresi ${ayet}. ayetten başlansın mı?`,
+    [{ yazi: 'Evet, dinle', ana: true, is: () => sureCal(s, p, { geriSar: false }) }, { yazi: 'Vazgeç' }]);
+}
+
+const satirlar = [];
+SURELER.forEach(([tr, ar, n], i) => {
+  const s = i + 1, li = document.createElement('li');
+  li.innerHTML = `<button class="sec"><span class="no">${s}</span><span><span class="ad">${tr}</span><span class="meta"></span><span class="mini"><i></i></span></span><span class="ar" lang="ar" dir="rtl">${ar}</span></button><button class="isaret" aria-label="Dinlendi işareti">✓</button>`;
+  li.querySelector('.sec').onclick = () => sureCal(s, devamKonumu(s));
+  li.querySelector('.isaret').onclick = () => isaretle(s);
+  li.dataset.ara = sade(tr) + ' ' + s;
+  $('liste').appendChild(li);
+  satirlar.push({ li, meta: li.querySelector('.meta'), mini: li.querySelector('.mini>i') });
+});
+function isaretle(s) {
+  if (sureDinlendi(s)) {
+    pencere(`${sureAdi(s)} suresi`, 'Dinlendi işareti kaldırılsın mı? Bu surenin ilerlemesi sıfırlanır.',
+      [{ yazi: 'İşareti kaldır', tehlike: true, is: () => { D.s[s] = { a: [], r: 0 }; hatimKontrol(); kaydet(); ciz(true); } }, { yazi: 'Vazgeç' }]);
+  } else {
+    pencere(`${sureAdi(s)} suresi`, 'Bu sure dinlendi olarak işaretlensin mi?',
+      [{ yazi: 'Dinlendi say', ana: true, is: () => { rec(s).a = [[0, N(s)]]; rec(s).r = N(s); kaydet(); hatimKontrol(); ciz(true); } }, { yazi: 'Vazgeç' }]);
+  }
+}
+$('ara').addEventListener('input', e => {
+  const q = sade(e.target.value.trim());
+  for (const { li } of satirlar) li.classList.toggle('gizli', !!q && !li.dataset.ara.includes(q));
+});
+KARILER.forEach(k => {
+  const o = document.createElement('option');
+  o.value = k.id; o.textContent = `${k.ad} (${k.not})`;
+  $('kari').appendChild(o);
+});
+$('kari').onchange = e => {
+  const id = +e.target.value, caliyordu = C.s != null && !ses.paused, s = C.s;
+  const p = s != null ? zamandanKonum(s, ses.currentTime) : null;
+  D.kari = id; kaydet();
+  if (s != null) sureCal(s, p, { geriSar: false, baslat: caliyordu });
+  ciz(true);
+};
+$('oynat').onclick = anaDugme;
+$('geri').onclick = () => git(ses.currentTime - 15);
+$('ileri').onclick = () => git(ses.currentTime + 15);
+$('oncekiSure').onclick = () => sureyeGec(-1);
+$('sonrakiSure').onclick = () => sureyeGec(1);
+let surukleniyor = false;
+$('cizgi').addEventListener('input', () => {
+  surukleniyor = true;
+  const s = C.s != null ? C.s : devamSuresi(), d = (C.s != null && ses.duration) || zaman().dur[s];
+  $('gecen').textContent = sureYaz(d * $('cizgi').value / 1000);
+});
+$('cizgi').addEventListener('change', () => {
+  surukleniyor = false;
+  if (C.s == null) { const s = devamSuresi(); sureCal(s, zamandanKonum(s, zaman().dur[s] * $('cizgi').value / 1000), { geriSar: false }); return; }
+  git((ses.duration || zaman().dur[C.s]) * $('cizgi').value / 1000);
+});
+$('yeniHatim').onclick = () => pencere('Yeni hatim', 'Yeni hatme başlansın mı?', [{ yazi: 'Başla', ana: true, is: yeniHatim }, { yazi: 'Vazgeç' }]);
+$('sifirla').onclick = () => pencere('İlerlemeyi sıfırla', 'Bu hatimde dinlenen her şey silinir. Tamamlanan hatimlerin sayısı korunur. Emin misiniz?',
+  [{ yazi: 'Evet, sıfırla', tehlike: true, is: () => { if (D.tamam) { D.tamam = false; } yeniHatim(); } }, { yazi: 'Vazgeç' }]);
+
+let sonAgir = 0;
+function ciz(agir) {
+  const k = kari(), Z = zaman();
+  const calan = C.s != null, s = calan ? C.s : devamSuresi();
+  const t = calan ? ses.currentTime : konumdanZaman(s, devamKonumu(s));
+  const p = zamandanKonum(s, t), d = (calan && ses.duration) || Z.dur[s];
+  const ayet = Math.min(N(s), Math.floor(p + 1e-6) + 1), cuz = cuzBul(s, p);
+
+  $('sureAd').textContent = `${sureAdi(s)} Suresi`;
+  $('sureAr').textContent = SURELER[s - 1][1];
+  const yeni = !calan && !Object.keys(D.s).length;
+  $('konum').textContent = yeni ? 'Hatim Fâtiha suresinden başlar' : `${calan ? '' : 'Kaldığınız yer: '}${ayet}. ayet · ${cuz}. cüz · ${s}. sure`;
+  $('kariAd').textContent = k.ad;
+  if (!surukleniyor) {
+    $('cizgi').value = d ? Math.round(1000 * Math.min(1, t / d)) : 0;
+    $('gecen').textContent = sureYaz(t);
+  }
+  $('toplam').textContent = sureYaz(d);
+  const oynuyor = calan && !ses.paused;
+  $('oynatIkon').firstElementChild.setAttribute('d', oynuyor ? DURAKLAT_YOL : OYNAT_YOL);
+  $('oynat').setAttribute('aria-label', oynuyor ? 'Duraklat' : 'Dinle');
+  $('oynatYazi').textContent = oynuyor ? 'Duraklat' : D.tamam ? 'Hatim tamamlandı' : (calan ? 'Devam et' : ( (Object.keys(D.s).length ? 'Kaldığım yerden dinle' : 'Hatme başla')));
+  $('hiz').textContent = `Hız: ${String(D.hiz).replace('.', ',')}×`;
+  $('uyku').textContent = uykuModu === 0 ? 'Uyku: kapalı' : uykuModu === 'sure' ? 'Uyku: sure bitince' : `Uyku: ${Math.max(1, Math.ceil((uykuBitis - Date.now()) / 60000))} dk`;
+  if ('mediaSession' in navigator && calan && ses.duration && isFinite(ses.duration)) {
+    try { navigator.mediaSession.setPositionState({ duration: ses.duration, playbackRate: ses.playbackRate, position: Math.min(ses.currentTime, ses.duration) }); } catch (e) {}
+    navigator.mediaSession.playbackState = oynuyor ? 'playing' : 'paused';
+  }
+
+  if (!agir && Date.now() - sonAgir < 2000) return;
+  sonAgir = Date.now();
+  // hatim ilerlemesi
+  let dinlenen = 0;
+  for (let i = 1; i <= 114; i++) dinlenen += dinlenenZaman(i);
+  const oran = D.tamam ? 1 : Math.min(1, dinlenen / Z.toplam);
+  const yuzde = oran >= 1 ? 100 : Math.floor(oran * 1000) / 10;
+  $('yuzde').textContent = `%${String(yuzde).replace('.', ',')}`;
+  $('cubuk').style.width = (oran * 100) + '%';
+  const kalan = (Z.toplam - dinlenen) / D.hiz;
+  $('yuzdeNot').textContent = D.tamam ? 'Allah kabul etsin' : `kalan yaklaşık ${sureYaz(kalan, true)}`;
+  const n = D.hatimler.length;
+  $('hatimBilgi').textContent = `Başlangıç: ${tarihYaz(D.basla)} · Tamamlanan hatim: ${n}`;
+  $('yeniHatim').classList.toggle('gizli', !D.tamam);
+  $('gecmis').textContent = n ? 'Tamamlanan hatimler: ' + D.hatimler.map((h, i) => `${i + 1}) ${tarihYaz(h.bitis)}`).join(', ') : '';
+  // cüzler
+  CUZ_ARALIK.forEach((parca, j) => {
+    let top = 0, din = 0;
+    for (const [cs, lo, hi] of parca) { top += konumdanZaman(cs, hi) - konumdanZaman(cs, lo); din += dinlenenZaman(cs, lo, hi); }
+    const tam = parca.every(([cs, lo, hi]) => ilkBosluk(cs, lo, hi) == null);
+    const b = cuzDugmeleri[j];
+    b.classList.toggle('tam', tam);
+    b.classList.toggle('simdi', j + 1 === cuz);
+    b.firstElementChild.style.height = tam ? '0' : Math.min(100, 100 * din / top) + '%';
+    b.setAttribute('aria-label', `${j + 1}. cüz, ${tam ? 'tamamlandı' : '%' + Math.floor(100 * din / top)}`);
+  });
+  // sure listesi
+  satirlar.forEach(({ li, meta, mini }, i) => {
+    const ss = i + 1, bitti = sureDinlendi(ss), din = dinlenenZaman(ss);
+    li.classList.toggle('bitti', bitti);
+    li.classList.toggle('caliyor', ss === s);
+    meta.textContent = `${N(ss)} ayet · ${sureYaz(Z.dur[ss], true)}${bitti ? ' · dinlendi' : din > 1 ? ' · %' + Math.floor(100 * din / Z.dur[ss]) : ''}`;
+    mini.style.width = (bitti ? 100 : 100 * din / Z.dur[ss]) + '%';
+  });
+  $('kari').value = String(k.id);
+}
+
+/* ---------- kilit ekranı kontrolleri ---------- */
+function medyaBilgisi() {
+  if (!('mediaSession' in navigator) || C.s == null) return;
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: `${sureAdi(C.s)} Suresi`, artist: kari().ad, album: "Kur'an-ı Kerim · Hatim Dinle",
+    artwork: [{ src: 'ikon-512.png', sizes: '512x512', type: 'image/png' }]
+  });
+}
+if ('mediaSession' in navigator) {
+  const m = navigator.mediaSession, h = (a, f) => { try { m.setActionHandler(a, f); } catch (e) {} };
+  h('play', () => { if (C.s == null || ses.paused) anaDugme(); });
+  h('pause', () => ses.pause());
+  h('previoustrack', () => sureyeGec(-1));
+  h('nexttrack', () => sureyeGec(1));
+  h('seekbackward', () => git(ses.currentTime - 15));
+  h('seekforward', () => git(ses.currentTime + 15));
+  h('seekto', e => git(e.seekTime));
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+ciz(true);
+</script>
+</body>
+</html>
