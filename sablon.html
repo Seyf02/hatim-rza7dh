@@ -93,6 +93,12 @@ summary{cursor:pointer;color:var(--soluk);font-weight:600;padding:6px 0}
 .dipnot{font-size:15px;color:var(--soluk)}
 .dipnot p{margin:10px 0}
 
+.yukle{border:2px solid var(--ana)}
+.yukle-baslik{font-weight:700;font-size:21px;margin:0 0 6px}
+.yukle-metin{margin:0 0 14px;color:var(--soluk)}
+a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
+.yukle .dugme{min-height:60px;font-size:19px}
+.yukle-gizle{display:block;width:100%;background:none;border:0;color:var(--soluk);margin-top:8px;padding:8px;font-size:16px}
 /* pencere ve bildirim */
 .perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
 .pencere{background:var(--kart);border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -107,6 +113,14 @@ summary{cursor:pointer;color:var(--soluk);font-weight:600;padding:6px 0}
 <main>
   <h1>Hatim Dinle</h1>
   <p class="alt">Kur'an-ı Kerim'i dinleyerek hatim</p>
+
+  <section class="kart yukle gizli" id="yukleKart">
+    <p class="yukle-baslik">Uygulamayı telefona yükleyin</p>
+    <p class="yukle-metin" id="yukleMetin"></p>
+    <button class="dugme ana gizli" id="yukleDugme">Telefona yükle</button>
+    <a class="dugme ana gizli" id="chromeAc" href="#">Chrome'da aç</a>
+    <button class="yukle-gizle" id="yukleGizle">Şimdi değil</button>
+  </section>
 
   <div id="kayitUyari" class="uyari gizli">Bu tarayıcı ilerlemeyi kaydedemiyor. Sayfayı Chrome'da açın, gizli sekme kullanmayın.</div>
 
@@ -628,6 +642,43 @@ if ('mediaSession' in navigator) {
   h('seekforward', () => git(ses.currentTime + 15));
   h('seekto', e => git(e.seekTime));
 }
+/* ---------- telefona yükleme ---------- */
+const UA = navigator.userAgent;
+const kurulu = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const icUygulama = /; wv\)|WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\//.test(UA);
+const samsung = /SamsungBrowser/.test(UA);
+const cromDisi = icUygulama || samsung || /MiuiBrowser|XiaoMi|HuaweiBrowser|EdgA|OPR\/|YaBrowser|Firefox/.test(UA);
+let kurulumIstegi = null, yukleGizli = false;
+$('chromeAc').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+function yukleGoster() {
+  const kart = $('yukleKart');
+  if (yukleGizli || kurulu() || (!kurulumIstegi && !/Android/.test(UA))) { kart.classList.add('gizli'); return; }
+  let metin, dugme = false, chrome = false;
+  if (kurulumIstegi) { metin = 'Aşağıdaki düğmeye basın, sonra çıkan pencerede "Yükle"ye dokunun. Uygulama ana ekranda "Hatim Dinle" simgesiyle durur.'; dugme = true; }
+  else if (icUygulama) { metin = 'Bu sayfa başka bir uygulamanın içinde açılmış. Yüklemek için önce Chrome\'da açın. Düğme çalışmazsa sağ üstteki üç noktaya (⋮) basıp "Tarayıcıda aç"ı seçin.'; chrome = true; }
+  else if (samsung) { metin = 'Alttaki menü düğmesine (☰) basın, "Sayfa ekle"yi, sonra "Ana ekran"ı seçin. Olmazsa aşağıdaki düğmeyle Chrome\'da açın.'; chrome = true; }
+  else if (cromDisi) { metin = 'Bu tarayıcıda yükleme olmayabilir. Aşağıdaki düğmeyle Chrome\'da açın, sonra sağ üstteki üç noktadan (⋮) "Ana ekrana ekle"yi seçin.'; chrome = true; }
+  else { metin = 'Sağ üstteki üç noktaya (⋮) basın, "Ana ekrana ekle" ya da "Uygulamayı yükle"yi seçin, sonra "Yükle"ye dokunun.'; }
+  $('yukleMetin').textContent = metin;
+  $('yukleDugme').classList.toggle('gizli', !dugme);
+  $('chromeAc').classList.toggle('gizli', !chrome);
+  kart.classList.remove('gizli');
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurulumIstegi = e; yukleGoster(); });
+window.addEventListener('appinstalled', () => {
+  kurulumIstegi = null; $('yukleKart').classList.add('gizli');
+  pencere('Yüklendi', 'Uygulama telefona yüklendi. Bundan sonra ana ekrandaki "Hatim Dinle" simgesinden açabilirsiniz.', [{ yazi: 'Tamam', ana: true }]);
+});
+$('yukleDugme').onclick = async () => {
+  if (!kurulumIstegi) return yukleGoster();
+  const istek = kurulumIstegi;
+  istek.prompt();
+  const sonuc = await istek.userChoice.catch(() => ({}));
+  if (sonuc.outcome === 'accepted') { kurulumIstegi = null; $('yukleKart').classList.add('gizli'); }
+};
+$('yukleGizle').onclick = () => { yukleGizli = true; yukleGoster(); };
+yukleGoster();
+
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 ciz(true);
