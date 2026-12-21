@@ -40,6 +40,13 @@ for rid, ad, notu in KARILER:
 veri = ('const SURELER=' + json.dumps(sureler, ensure_ascii=False) + ';\n'
         'const CUZLER=' + json.dumps(cuzler) + ';\n'
         'const KARILER=' + json.dumps(kariler, ensure_ascii=False) + ';\n')
+metin = [[] for _ in range(114)]
+for v in json.load(open(f'{K}/veri/uthmani.json', encoding='utf-8'))['verses']:
+    s, a_ = map(int, v['verse_key'].split(':'))
+    metin[s - 1].append((a_, v['text_uthmani']))
+metin = [[x for _, x in sorted(m)] for m in metin]
+assert [len(m) for m in metin] == [x[2] for x in sureler]
+open(f'{K}/metin.json', 'w', encoding='utf-8').write(json.dumps(metin, ensure_ascii=False, separators=(',', ':')))
 html = open(f'{K}/sablon.html', encoding='utf-8').read().replace('/*VERI*/', veri)
 open(f'{K}/index.html', 'w', encoding='utf-8').write(html)
 print('yazıldı', len(html) // 1024, 'KB', [k['u'] for k in kariler])

@@ -13,6 +13,7 @@ def get(url):
     raise RuntimeError(url)
 json.dump(get('https://api.qurancdn.com/api/qdc/chapters?language=tr'), open(f'{OUT}/chapters.json', 'w'))
 json.dump(get('https://api.qurancdn.com/api/qdc/juzs'), open(f'{OUT}/juzs.json', 'w'))
+json.dump(get('https://api.quran.com/api/v4/quran/verses/uthmani'), open(f'{OUT}/uthmani.json', 'w'), ensure_ascii=False)
 def one(rc):
     rid, ch = rc
     return rc, get(f'https://api.qurancdn.com/api/qdc/audio/reciters/{rid}/audio_files?chapter={ch}&segments=true')['audio_files'][0]

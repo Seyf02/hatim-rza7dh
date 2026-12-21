@@ -1,7 +1,7 @@
 // Uygulama kabuğunu saklar; indirilen ses dosyalarını internetsiz çalar.
-const ON = 'hatim-dinle-2';
+const ON = 'hatim-dinle-3';
 const SES = 'hatim-ses-1';
-const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './ikon-192.png', './ikon-512.png'];
+const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './ikon-192.png', './ikon-512.png', './metin.json', './fontlar/amiri-quran.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(ON).then(c => c.addAll(DOSYALAR))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== ON && x !== SES).map(x => caches.delete(x)))));

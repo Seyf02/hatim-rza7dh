@@ -103,6 +103,29 @@ a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
 .bilgi.kucuk{font-size:15px;margin-top:12px}
 .bilgi.hata{color:var(--uyari);font-weight:600}
 .tamam-not{margin:0;color:var(--ana);font-weight:600;text-align:center}
+@font-face{font-family:"Amiri Quran";src:url(fontlar/amiri-quran.woff2) format("woff2");font-display:swap;ascent-override:82%;descent-override:38%}
+body.kilitli{overflow:hidden}
+.metin-ac{grid-column:1/-1;border:2px solid var(--ana);color:var(--ana);background:transparent;min-height:56px;font-size:18px}
+.okuyucu{position:fixed;inset:0;z-index:15;background:var(--sayfa,#fbf6ea);display:flex;flex-direction:column}
+.o-ust{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;border-bottom:1px solid var(--cizgi);background:var(--kart)}
+.o-baslik{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.o-baslik b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-baslik span{font-size:14px;color:var(--soluk)}
+.o-dugme{min-width:48px;height:48px;border-radius:12px;border:1px solid var(--cizgi);background:var(--bg);font-weight:700;font-size:17px;padding:0 10px;flex:none}
+.o-metin{flex:1;overflow-y:auto;padding:14px 16px 45vh;font-family:"Amiri Quran","Noto Naskh Arabic",serif;line-height:2.3;text-align:start;color:var(--yazi);overscroll-behavior:contain}
+.o-ayetler{margin:0}
+.ayet{border-radius:10px;padding:2px 2px;transition:background-color .35s;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+.ayet.simdi{background:rgba(201,152,52,.26);color:var(--ana)}
+.ayet-no{color:var(--altin);white-space:nowrap}
+.o-sure-bas{text-align:center;margin:2px 0 6px}
+.o-sure-bas span{display:inline-block;border:2px solid var(--altin);border-radius:16px;padding:0 28px;font-size:.85em;color:var(--ana)}
+.o-besmele{text-align:center;margin:0 0 6px}
+.o-hata{font-family:system-ui,sans-serif;font-size:18px;text-align:center;color:var(--uyari);line-height:1.5}
+.o-takip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:var(--yazi);color:var(--bg);padding:12px 20px;font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.o-alt{display:flex;align-items:center;justify-content:center;gap:30px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--cizgi);background:var(--kart)}
+.oynat.kucuk{width:70px;height:70px}
+.oynat.kucuk svg{width:32px;height:32px}
+@media (prefers-color-scheme: dark){ .okuyucu{--sayfa:#111916} .ayet.simdi{background:rgba(215,173,87,.16)} }
 /* pencere ve bildirim */
 .perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
 .pencere{background:var(--kart);border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -145,6 +168,7 @@ a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
     <p class="oynat-yazi" id="oynatYazi">Kaldığım yerden dinle</p>
     <p class="durum" id="durum"></p>
     <div class="ayarlar">
+      <button class="dugme metin-ac" id="metinAc">📖 Kur'an'ı ekranda göster</button>
       <label for="kari">Okuyan (kâri)</label>
       <select id="kari"></select>
       <button class="dugme" id="hiz">Hız: 1×</button>
@@ -195,6 +219,22 @@ a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
     </details>
   </section>
 </main>
+
+<div class="okuyucu gizli" id="okuyucu" role="dialog" aria-label="Kur'an metni">
+  <header class="o-ust">
+    <button class="o-dugme" id="oKapat">✕ Kapat</button>
+    <div class="o-baslik"><b id="oSure"></b><span id="oKonum"></span></div>
+    <button class="o-dugme" id="oKucult" aria-label="Yazıyı küçült">A−</button>
+    <button class="o-dugme" id="oBuyut" aria-label="Yazıyı büyüt">A+</button>
+  </header>
+  <div class="o-metin" id="oMetin" dir="rtl" lang="ar"></div>
+  <button class="o-takip gizli" id="oTakip">Okunan ayete dön</button>
+  <footer class="o-alt">
+    <button class="yuvarlak" id="oGeri" aria-label="15 saniye geri"><span><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><small>15</small></span></button>
+    <button class="oynat kucuk" id="oOynat" aria-label="Dinle"><svg viewBox="0 0 24 24" id="oOynatIkon"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="yuvarlak" id="oIleri" aria-label="15 saniye ileri"><span><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg><small>15</small></span></button>
+  </footer>
+</div>
 
 <div class="perde gizli" id="perde" role="dialog" aria-modal="true">
   <div class="pencere">
@@ -588,6 +628,7 @@ $('sifirla').onclick = () => pencere('İlerlemeyi sıfırla', 'Bu hatimde dinlen
 
 let sonAgir = 0;
 function ciz(agir) {
+  okuyucuGuncelle();
   const k = kari(), Z = zaman();
   const calan = C.s != null, s = calan ? C.s : devamSuresi();
   const t = calan ? ses.currentTime : konumdanZaman(s, devamKonumu(s));
@@ -671,6 +712,101 @@ if ('mediaSession' in navigator) {
   h('seekforward', () => git(ses.currentTime + 15));
   h('seekto', e => git(e.seekTime));
 }
+/* ---------- Kur'an metni (sesle birlikte akar) ---------- */
+const AR_RAKAM = '٠١٢٣٤٥٦٧٨٩';
+const arRakam = n => String(n).replace(/\d/g, d => AR_RAKAM[d]);
+let METIN = null, metinIstegi = null;
+const O = { acik: false, s: null, ayet: -1, elle: 0, kilit: null };
+D.yazi = D.yazi || 32;
+function metniYukle() {
+  if (METIN) return Promise.resolve(METIN);
+  if (!metinIstegi) metinIstegi = fetch('metin.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(m => (METIN = m)).catch(e => { metinIstegi = null; throw e; });
+  return metinIstegi;
+}
+async function ekranAcikTut() {
+  try {
+    if (!navigator.wakeLock || O.kilit || !O.acik || document.hidden) return;
+    O.kilit = await navigator.wakeLock.request('screen');
+    O.kilit.addEventListener('release', () => { O.kilit = null; });
+  } catch (e) {}
+}
+function ekranKilidiBirak() { try { if (O.kilit) O.kilit.release(); } catch (e) {} O.kilit = null; }
+async function okuyucuAc() {
+  if (O.acik) return;
+  O.acik = true; O.s = null; O.elle = 0;
+  history.pushState({ okuyucu: 1 }, '');
+  $('okuyucu').classList.remove('gizli'); document.body.classList.add('kilitli');
+  $('oMetin').style.fontSize = D.yazi + 'px';
+  $('oMetin').innerHTML = '<p class="o-hata">Yükleniyor…</p>';
+  ekranAcikTut();
+  try { await metniYukle(); }
+  catch (e) { $('oMetin').innerHTML = '<p class="o-hata">Metin yüklenemedi. İnternete bağlanıp yeniden açın.</p>'; return; }
+  okuyucuGuncelle(true);
+}
+function okuyucuKapat() {
+  if (!O.acik) return;
+  O.acik = false;
+  $('okuyucu').classList.add('gizli'); document.body.classList.remove('kilitli');
+  ekranKilidiBirak();
+}
+window.addEventListener('popstate', () => okuyucuKapat());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ekranAcikTut(); });
+function sureMetni(s) {
+  let h = `<div class="o-sure-bas"><span>سُورَةُ ${SURELER[s - 1][1]}</span></div>`;
+  if (s !== 1 && s !== 9) h += '<p class="o-besmele">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>';
+  h += '<p class="o-ayetler">' + METIN[s - 1].map((m, i) =>
+    `<span class="ayet" data-i="${i}">${m}&nbsp;<span class="ayet-no">\u06DD${arRakam(i + 1)}</span></span>`).join(' ') + '</p>';
+  return h;
+}
+function okuyucuGuncelle(zorla) {
+  if (!O.acik || !METIN) return;
+  const calan = C.s != null, s = calan ? C.s : devamSuresi();
+  if (O.s !== s) { O.s = s; O.ayet = -1; $('oMetin').innerHTML = sureMetni(s); $('oMetin').scrollTop = 0; zorla = true; }
+  const p = calan ? zamandanKonum(s, ses.currentTime || 0) : devamKonumu(s);
+  const i = Math.max(0, Math.min(N(s) - 1, Math.floor(p + 1e-6)));
+  $('oSure').textContent = `${sureAdi(s)} Suresi`;
+  $('oKonum').textContent = `${i + 1}. ayet · ${cuzBul(s, p)}. cüz`;
+  const oynuyor = calan && !ses.paused;
+  $('oOynatIkon').firstElementChild.setAttribute('d', oynuyor ? DURAKLAT_YOL : OYNAT_YOL);
+  $('oOynat').setAttribute('aria-label', oynuyor ? 'Duraklat' : 'Dinle');
+  const takip = Date.now() - O.elle > 8000;
+  if (i !== O.ayet || zorla) {
+    const eski = $('oMetin').querySelector('.ayet.simdi');
+    if (eski) eski.classList.remove('simdi');
+    const yeni = $('oMetin').querySelector(`.ayet[data-i="${i}"]`);
+    if (yeni) {
+      yeni.classList.add('simdi');
+      if (zorla || takip) yeni.scrollIntoView({ block: 'center', behavior: zorla ? 'auto' : 'smooth' });
+    }
+    O.ayet = i;
+  }
+  $('oTakip').classList.toggle('gizli', takip);
+}
+$('metinAc').onclick = okuyucuAc;
+$('oKapat').onclick = () => { if (history.state && history.state.okuyucu) history.back(); else okuyucuKapat(); };
+$('oOynat').onclick = () => { anaDugme(); okuyucuGuncelle(true); };
+$('oGeri').onclick = () => git(ses.currentTime - 15);
+$('oIleri').onclick = () => git(ses.currentTime + 15);
+function yaziBoyu(f) {
+  D.yazi = Math.max(20, Math.min(64, D.yazi + f)); kaydet();
+  $('oMetin').style.fontSize = D.yazi + 'px';
+  const el = $('oMetin').querySelector('.ayet.simdi'); if (el) el.scrollIntoView({ block: 'center' });
+}
+$('oKucult').onclick = () => yaziBoyu(-4);
+$('oBuyut').onclick = () => yaziBoyu(4);
+['touchmove', 'wheel'].forEach(ev => $('oMetin').addEventListener(ev, () => { O.elle = Date.now(); $('oTakip').classList.remove('gizli'); }, { passive: true }));
+$('oTakip').onclick = () => { O.elle = 0; okuyucuGuncelle(true); };
+$('oMetin').addEventListener('click', e => {
+  const el = e.target.closest('.ayet');
+  if (!el || O.s == null) return;
+  const i = +el.dataset.i, s = O.s;
+  O.elle = 0;
+  if (C.s === s && !C.hata) { git(konumdanZaman(s, i)); if (ses.paused) ses.play().catch(oynatmaHatasi); }
+  else sureCal(s, i, { geriSar: false });
+  okuyucuGuncelle(true);
+});
+
 /* ---------- internetsiz dinleme (indirme) ---------- */
 const SES_DEPO = 'hatim-ses-1';
 const depoVar = 'caches' in window && isSecureContext;
