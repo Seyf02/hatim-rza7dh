@@ -99,6 +99,10 @@ summary{cursor:pointer;color:var(--soluk);font-weight:600;padding:6px 0}
 a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
 .yukle .dugme{min-height:60px;font-size:19px}
 .yukle-gizle{display:block;width:100%;background:none;border:0;color:var(--soluk);margin-top:8px;padding:8px;font-size:16px}
+.dikey{display:grid;gap:10px;margin-top:14px}
+.bilgi.kucuk{font-size:15px;margin-top:12px}
+.bilgi.hata{color:var(--uyari);font-weight:600}
+.tamam-not{margin:0;color:var(--ana);font-weight:600;text-align:center}
 /* pencere ve bildirim */
 .perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
 .pencere{background:var(--kart);border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -157,6 +161,21 @@ a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
     <button class="dugme ana yeni-hatim gizli" id="yeniHatim">Yeni hatme başla</button>
   </section>
 
+  <section class="kart" id="indirKart" aria-labelledby="iBaslik">
+    <h2 id="iBaslik">İnternetsiz dinleme</h2>
+    <p class="bilgi" id="indirDurum"></p>
+    <div class="cubuk gizli" id="indirCubukKap"><i id="indirCubuk"></i></div>
+    <div class="dikey">
+      <button class="dugme ana" id="indirSiradaki">Sıradaki 5 cüzü indir</button>
+      <p class="tamam-not gizli" id="indirTamam">✓ Sıradaki 5 cüz telefonda.</p>
+      <button class="dugme" id="indirHepsi">Hatmin kalanını indir</button>
+      <button class="dugme gizli" id="indirDurdur">İndirmeyi durdur</button>
+      <button class="dugme tehlike gizli" id="indirSil">Dinlenen sureleri telefondan sil</button>
+    </div>
+    <p class="bilgi kucuk" id="indirYer"></p>
+    <p class="bilgi kucuk">İndirmeyi Wi-Fi'deyken yapın. İndirilen sureler listede "telefonda" diye görünür. Okuyanı değiştirirseniz o okuyanın seslerini ayrıca indirmeniz gerekir.</p>
+  </section>
+
   <section class="kart" aria-labelledby="lBaslik">
     <h2 id="lBaslik">Sureler</h2>
     <input class="ara" id="ara" type="search" placeholder="Sure ara (ör. Yâsîn, 36)" autocomplete="off">
@@ -172,6 +191,7 @@ a.dugme{display:grid;place-items:center;text-decoration:none;text-align:center}
       <p>Sesler: Quran.com'un ücretsiz ses arşivi (quranicaudio.com). İnternet bağlantısı gerekir; Wi-Fi önerilir. Bir hatim kâriye göre 1,5–2,7 GB veri harcar (Afasi yaklaşık 1,7 GB).</p>
       <p id="gecmis"></p>
       <button class="dugme tehlike" id="sifirla">Bu hatmin ilerlemesini sıfırla</button>
+      <button class="dugme tehlike" id="hepsiniSil" style="margin-top:10px">İndirilen bütün sesleri sil</button>
     </details>
   </section>
 </main>
@@ -319,6 +339,7 @@ function devamKonumu(s) {
 /* ---------- çalar ---------- */
 const ses = new Audio();
 ses.preload = 'metadata';
+ses.crossOrigin = 'anonymous';
 const C = { s: null, onceki: null, atla: false, bekleyen: 0, sonKayit: 0, hata: false };
 
 function sesAdresi(s) {
@@ -342,7 +363,12 @@ function sureCal(s, p, { geriSar = true, baslat = true } = {}) {
 function oynatmaHatasi(e) {
   if (e && e.name === 'AbortError') return;
   if (e && e.name === 'NotAllowedError') { durum(''); ciz(); return; }
-  durum('Ses yüklenemedi. İnternet bağlantısını kontrol edip ▶ düğmesine tekrar dokunun.', true);
+  sesHatasi();
+}
+function sesHatasi() {
+  const indirilmemis = C.s != null && typeof indirildi === 'function' && !indirildi(C.s);
+  durum(!navigator.onLine && indirilmemis ? 'İnternet yok ve bu sure telefona indirilmemiş. İnternete bağlanınca ▶ düğmesine dokunun.'
+    : 'Ses yüklenemedi. İnternet bağlantısını kontrol edip ▶ düğmesine tekrar dokunun.', true);
   C.hata = true; ciz();
 }
 function git(t) {
@@ -367,8 +393,7 @@ ses.addEventListener('pause', () => { kaydet(); ciz(); });
 ses.addEventListener('waiting', () => durum('Yükleniyor…'));
 ses.addEventListener('error', () => {
   if (!ses.src || C.s == null) return;
-  durum('Ses yüklenemedi. İnternet bağlantısını kontrol edip ▶ düğmesine tekrar dokunun.', true);
-  C.hata = true; ciz();
+  sesHatasi();
 });
 ses.addEventListener('timeupdate', () => {
   if (C.s == null) return;
@@ -618,10 +643,11 @@ function ciz(agir) {
     const ss = i + 1, bitti = sureDinlendi(ss), din = dinlenenZaman(ss);
     li.classList.toggle('bitti', bitti);
     li.classList.toggle('caliyor', ss === s);
-    meta.textContent = `${N(ss)} ayet · ${sureYaz(Z.dur[ss], true)}${bitti ? ' · dinlendi' : din > 1 ? ' · %' + Math.floor(100 * din / Z.dur[ss]) : ''}`;
+    meta.textContent = `${N(ss)} ayet · ${sureYaz(Z.dur[ss], true)}${bitti ? ' · dinlendi' : din > 1 ? ' · %' + Math.floor(100 * din / Z.dur[ss]) : ''}${indirildi(ss) ? ' · telefonda' : ''}`;
     mini.style.width = (bitti ? 100 : 100 * din / Z.dur[ss]) + '%';
   });
   $('kari').value = String(k.id);
+  indirCiz();
 }
 
 /* ---------- kilit ekranı kontrolleri ---------- */
@@ -642,6 +668,164 @@ if ('mediaSession' in navigator) {
   h('seekforward', () => git(ses.currentTime + 15));
   h('seekto', e => git(e.seekTime));
 }
+/* ---------- internetsiz dinleme (indirme) ---------- */
+const SES_DEPO = 'hatim-ses-1';
+const depoVar = 'caches' in window && isSecureContext;
+let indirilenler = new Set();
+const IND = { kuyruk: [], calisiyor: false, iptal: null, simdiki: null, sira: 0, toplamSira: 0, alinan: 0, boyut: 0, kilit: null, hata: '' };
+const sureBoyutu = (s, k) => (k || kari()).b[s - 1] * 1024;
+const indirildi = s => indirilenler.has(sesAdresi(s));
+function boyutYaz(b) {
+  if (b >= 1e9) return (Math.round(b / 1e8) / 10).toString().replace('.', ',') + ' GB';
+  return Math.max(1, Math.round(b / 1e6)) + ' MB';
+}
+async function indirilenleriOku() {
+  if (!depoVar) return;
+  try { const c = await caches.open(SES_DEPO); indirilenler = new Set((await c.keys()).map(r => r.url)); } catch (e) {}
+  indirCiz(); ciz(true);
+}
+function siradakiSureler(n) {
+  const s0 = C.s != null ? C.s : devamSuresi();
+  const p0 = C.s != null ? zamandanKonum(s0, ses.currentTime || 0) : devamKonumu(s0);
+  const j0 = cuzBul(s0, p0), kume = new Set([s0]);
+  for (let j = j0; j < Math.min(31, j0 + n); j++) for (const [s] of CUZ_ARALIK[j - 1]) kume.add(s);
+  return [...kume].filter(s => s >= s0 && (!sureDinlendi(s) || s === s0)).sort((a, b) => a - b);
+}
+const eksikler = sureler => sureler.filter(s => !indirildi(s));
+const toplamBoyut = sureler => sureler.reduce((a, s) => a + sureBoyutu(s), 0);
+async function indirmeyiOnayla(sureler, sonra) {
+  const lazim = toplamBoyut(eksikler(sureler));
+  const uyarilar = [];
+  try {
+    const { quota, usage } = await navigator.storage.estimate();
+    if (quota && quota - usage < lazim * 1.05) uyarilar.push(`Telefonda yer yetmeyebilir: ${boyutYaz(lazim)} gerekiyor, yaklaşık ${boyutYaz(quota - usage)} boş görünüyor.`);
+  } catch (e) {}
+  const ag = navigator.connection && navigator.connection.type;
+  if (ag === 'cellular') uyarilar.push('Şu an mobil veridesiniz; indirme internet paketinizden düşer. Wi-Fi önerilir.');
+  if (!uyarilar.length && lazim < 400e6) return sonra();
+  pencere('İndirme', `${boyutYaz(lazim)} indirilecek. ${uyarilar.join(' ')}`.trim(),
+    [{ yazi: 'İndir', ana: true, is: sonra }, { yazi: 'Vazgeç' }]);
+}
+function indir(sureler) {
+  if (!depoVar) { tost('Bu tarayıcı indirmeyi desteklemiyor. Chrome kullanın.'); return; }
+  const k = kari();
+  for (const s of eksikler(sureler)) {
+    const url = sesAdresi(s);
+    if (!IND.kuyruk.some(x => x.url === url) && !(IND.simdiki && IND.simdiki.url === url)) IND.kuyruk.push({ s, url, boyut: sureBoyutu(s, k) });
+  }
+  IND.toplamSira = IND.sira + IND.kuyruk.length + (IND.simdiki ? 1 : 0);
+  IND.hata = '';
+  if (!IND.calisiyor) indirmeDongusu();
+  indirCiz();
+}
+async function indirmeDongusu() {
+  IND.calisiyor = true;
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  try { if (navigator.wakeLock) IND.kilit = await navigator.wakeLock.request('screen'); } catch (e) {}
+  const depo = await caches.open(SES_DEPO);
+  while (IND.kuyruk.length) {
+    const is = IND.simdiki = IND.kuyruk.shift();
+    IND.sira++; IND.alinan = 0; IND.boyut = is.boyut;
+    indirCiz();
+    try {
+      const ac = IND.iptal = new AbortController();
+      const r = await fetch(is.url, { mode: 'cors', signal: ac.signal, cache: 'no-store' });
+      if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+      IND.boyut = +r.headers.get('content-length') || is.boyut;
+      const [a, b] = r.body.tee();
+      const yaz = depo.put(is.url, new Response(a, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(IND.boyut) } }));
+      const okur = b.getReader();
+      let son = 0;
+      for (;;) {
+        const { done, value } = await okur.read();
+        if (done) break;
+        IND.alinan += value.length;
+        if (Date.now() - son > 400) { son = Date.now(); indirCiz(); }
+      }
+      await yaz;
+      indirilenler.add(is.url);
+    } catch (e) {
+      if (e.name === 'AbortError') break;
+      IND.kuyruk = [];
+      IND.hata = e.name === 'QuotaExceededError' ? 'Telefonda yer kalmadı. Dinlenen sureleri silip yeniden deneyin.'
+        : 'İndirme yarıda kaldı. İnternet bağlantısını kontrol edip yeniden basın; inenler kaybolmaz.';
+    }
+    ciz(true);
+  }
+  IND.calisiyor = false; IND.simdiki = null; IND.iptal = null; IND.sira = 0; IND.toplamSira = 0; IND.kuyruk = [];
+  try { if (IND.kilit) await IND.kilit.release(); } catch (e) {}
+  IND.kilit = null;
+  indirCiz(); ciz(true);
+}
+function indirmeyiDurdur() { IND.kuyruk = []; if (IND.iptal) IND.iptal.abort(); }
+async function sil(sureler) {
+  const depo = await caches.open(SES_DEPO);
+  for (const s of sureler) for (const k of KARILER) {
+    const url = k.u.replace('{nnn}', String(s).padStart(3, '0')).replace('{n}', String(s));
+    if (indirilenler.has(url)) { await depo.delete(url); indirilenler.delete(url); }
+  }
+  indirCiz(); ciz(true);
+}
+let sonIndirCiz = 0;
+async function indirCiz() {
+  const kart = $('indirKart');
+  if (!depoVar) { kart.classList.add('gizli'); return; }
+  const telefonda = [];
+  for (let s = 1; s <= 114; s++) if (indirildi(s)) telefonda.push(s);
+  const siradaki = siradakiSureler(5), sEksik = eksikler(siradaki);
+  const hepsiEksik = [];
+  for (let s = 1; s <= 114; s++) if (!indirildi(s) && !sureDinlendi(s)) hepsiEksik.push(s);
+  const dinlenenKume = new Set();
+  for (const url of indirilenler) {
+    const k = KARILER.find(x => url.startsWith(x.u.split('{')[0]));
+    const s = k && +url.split('/').pop().replace('.mp3', '');
+    if (s && sureDinlendi(s)) dinlenenKume.add(s);
+  }
+  const dinlenenTelefonda = [...dinlenenKume];
+  let metin;
+  if (IND.calisiyor && IND.simdiki) {
+    const y = IND.boyut ? Math.floor(100 * IND.alinan / IND.boyut) : 0;
+    metin = `İndiriliyor: ${sureAdi(IND.simdiki.s)} suresi (${IND.sira}/${IND.toplamSira}) · %${y}. Bitene kadar uygulamayı açık tutun.`;
+    $('indirCubuk').style.width = y + '%';
+  } else if (IND.hata) metin = IND.hata;
+  else metin = telefonda.length ? `Telefonda ${telefonda.length} sure var (${boyutYaz(toplamBoyut(telefonda))}). Bunlar internetsiz çalar.` : 'Henüz telefona indirilmiş sure yok. Wi-Fi\'deyken indirirseniz internetsiz dinleyebilirsiniz.';
+  $('indirDurum').textContent = metin;
+  $('indirDurum').classList.toggle('hata', !!IND.hata && !IND.calisiyor);
+  $('indirCubukKap').classList.toggle('gizli', !IND.calisiyor);
+  $('indirSiradaki').classList.toggle('gizli', IND.calisiyor || !sEksik.length);
+  $('indirSiradaki').textContent = `Sıradaki 5 cüzü indir (${boyutYaz(toplamBoyut(sEksik))})`;
+  $('indirHepsi').classList.toggle('gizli', IND.calisiyor || !hepsiEksik.length);
+  $('indirHepsi').textContent = `Hatmin kalanını indir (${boyutYaz(toplamBoyut(hepsiEksik))})`;
+  $('indirDurdur').classList.toggle('gizli', !IND.calisiyor);
+  $('indirSil').classList.toggle('gizli', IND.calisiyor || !dinlenenTelefonda.length);
+  $('indirSil').textContent = `Dinlenen ${dinlenenTelefonda.length} sureyi telefondan sil`;
+  $('indirTamam').classList.toggle('gizli', IND.calisiyor || !!sEksik.length || !telefonda.length);
+  try {
+    if (Date.now() - sonIndirCiz > 10000 && !IND.calisiyor) {
+      sonIndirCiz = Date.now();
+      const { quota, usage } = await navigator.storage.estimate();
+      if (quota) $('indirYer').textContent = `Telefonda indirme için yaklaşık ${boyutYaz(Math.max(0, quota - usage))} yer var.`;
+    }
+  } catch (e) {}
+}
+$('indirSiradaki').onclick = () => { const s = siradakiSureler(5); indirmeyiOnayla(s, () => indir(s)); };
+$('indirHepsi').onclick = () => {
+  const s = []; for (let i = 1; i <= 114; i++) if (!sureDinlendi(i)) s.push(i);
+  const kalan = s.slice().sort((a, b) => ((a - devamSuresi() + 114) % 114) - ((b - devamSuresi() + 114) % 114));
+  indirmeyiOnayla(kalan, () => indir(kalan));
+};
+$('indirDurdur').onclick = indirmeyiDurdur;
+$('indirSil').onclick = () => {
+  const liste = [];
+  for (let s = 1; s <= 114; s++) if (sureDinlendi(s)) liste.push(s);
+  pencere('Dinlenenleri sil', 'Dinlediğiniz surelerin sesleri telefondan silinsin mi? İlerlemeniz silinmez; gerekirse yeniden indirilir.',
+    [{ yazi: 'Sil', tehlike: true, is: () => sil(liste) }, { yazi: 'Vazgeç' }]);
+};
+$('hepsiniSil').onclick = () => pencere('İndirilenleri sil', 'Telefona indirilen bütün sesler silinsin mi? İlerlemeniz silinmez.',
+  [{ yazi: 'Hepsini sil', tehlike: true, is: async () => { indirmeyiDurdur(); await caches.delete(SES_DEPO); indirilenler = new Set(); indirCiz(); ciz(true); tost('İndirilen sesler silindi.'); } }, { yazi: 'Vazgeç' }]);
+window.addEventListener('online', () => { indirCiz(); });
+indirilenleriOku();
+
 /* ---------- telefona yükleme ---------- */
 const UA = navigator.userAgent;
 const kurulu = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -679,7 +863,7 @@ $('yukleDugme').onclick = async () => {
 $('yukleGizle').onclick = () => { yukleGizli = true; yukleGoster(); };
 yukleGoster();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 ciz(true);
 </script>

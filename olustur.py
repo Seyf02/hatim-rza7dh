@@ -35,7 +35,8 @@ for rid, ad, notu in KARILER:
         if url is None:
             url = u.rsplit('/', 1)[0] + ('/{nnn}.mp3' if u.endswith('/001.mp3') else '/{n}.mp3')
         assert url.replace('{nnn}', f'{s:03d}').replace('{n}', str(s)) == u, (rid, s, u)
-    kariler.append({'id': rid, 'ad': ad, 'not': notu, 'u': url, 'z': '|'.join(parcalar)})
+    boyut = [round(tm[str(rid)][str(s)]['file_size'] / 1024) for s in range(1, 115)]
+    kariler.append({'id': rid, 'ad': ad, 'not': notu, 'u': url, 'b': boyut, 'z': '|'.join(parcalar)})
 veri = ('const SURELER=' + json.dumps(sureler, ensure_ascii=False) + ';\n'
         'const CUZLER=' + json.dumps(cuzler) + ';\n'
         'const KARILER=' + json.dumps(kariler, ensure_ascii=False) + ';\n')
